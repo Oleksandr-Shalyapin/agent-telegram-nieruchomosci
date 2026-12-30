@@ -1,0 +1,76 @@
+{
+  "name": "Agent Telegram — nieruchomości / zarządzanie najmem (prototyp)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "options": {}
+      },
+      "id": "t1",
+      "name": "Telegram Trigger — wiadomość",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst msg = ($json.body?.message?.text || $json.message?.text || $json.text || '').toLowerCase();\nconst chatId = $json.body?.message?.chat?.id || $json.message?.chat?.id || null;\nconst flats = [\n {id:'M-101', adres:'ul. Przykładowa 10, Praga-Południe', pokoje:2, metraz:45, czynsz:3200, oplaty:650, kaucja:3200, od:'1 lutego 2027', ogledziny:['wtorek 17:00','czwartek 18:30','sobota 11:00']},\n {id:'M-102', adres:'ul. Demonstracyjna 5, Ursynów', pokoje:3, metraz:62, czynsz:4300, oplaty:800, kaucja:4300, od:'od zaraz', ogledziny:['środa 17:30','piątek 16:00']},\n {id:'M-103', adres:'ul. Testowa 3, Bemowo', pokoje:1, metraz:32, czynsz:2600, oplaty:500, kaucja:2600, od:'1 marca 2027', ogledziny:['poniedziałek 18:00']},\n];\nfunction reply(text, typ){ return [{json:{chat_id:chatId, odpowiedz:text, typ}}]; }\nif (msg.includes('/start') || msg.includes('cześć') || msg.includes('dzien dobry') || msg.includes('dzień dobry'))\n  return reply('Dzień dobry! Jestem agentem firmy zarządzania najmem. Napisz: mieszkania — lista ofert, oględziny — umówienie wizyty, usterka — zgłoszenie awarii, czynsz — zasady płatności.','powitanie');\nif (msg.includes('mieszkan') || msg.includes('ofert') || msg.includes('wolne'))\n  return reply('Dostępne mieszkania:\\n' + flats.map(f=>`${f.id}: ${f.pokoje} pok., ${f.metraz} m², ${f.adres}, czynsz ${f.czynsz} zł + opłaty ${f.oplaty} zł, dostępne ${f.od}`).join('\\n') + '\\nNapisz numer mieszkania, np. M-101, żeby zobaczyć szczegóły.','lista_mieszkan');\nconst found = flats.find(f=>msg.includes(f.id.toLowerCase()));\nif (found && !msg.includes('ogledzin') && !msg.includes('oględzin'))\n  return reply(`${found.id}: ${found.pokoje} pok., ${found.metraz} m², ${found.adres}. Czynsz ${found.czynsz} zł + opłaty ok. ${found.oplaty} zł, kaucja ${found.kaucja} zł, dostępne ${found.od}. Oględziny: ${found.ogledziny.join(', ')}. Żeby umówić wizytę, napisz: oględziny ${found.id}.`,'szczegoly');\nif (msg.includes('ogledzin') || msg.includes('oględzin') || msg.includes('wizyt')){\n  const f = found || flats[0];\n  return reply(`Oględziny ${f.id} są możliwe: ${f.ogledziny.join(', ')}. Proszę o imię, telefon i wybrany termin — koordynator potwierdzi wizytę. Termin nie jest jeszcze zarezerwowany.`,'ogledziny_do_potwierdzenia');\n}\nif (msg.includes('usterk') || msg.includes('awari') || msg.includes('zalani') || msg.includes('ogrzewan'))\n  return reply('Przyjąłem zgłoszenie usterki. Jeśli to zalanie, brak ogrzewania zimą albo awaria zamka, sprawa trafia natychmiast do człowieka. Proszę o adres mieszkania, opis i zdjęcie, jeśli to możliwe.','usterka_eskalacja');\nif (msg.includes('czynsz') || msg.includes('platnos') || msg.includes('płatnoś'))\n  return reply('Czynsz płatny do 10. dnia miesiąca. Przy zaległości powyżej 7 dni sprawę przejmuje człowiek, który skontaktuje się bezpośrednio.','czynsz');\nif (msg.includes('dokument') || msg.includes('umow'))\n  return reply('Przed podpisaniem umowy: dokument tożsamości do wglądu oraz potwierdzenie dochodów lub umowa o pracę. System nie przechowuje kopii dokumentów.','dokumenty');\nreturn reply('Nie rozumiem jeszcze tego pytania. Mogę pomóc w sprawach: mieszkania, oględziny, usterki, czynsz, dokumenty. Trudniejsze sprawy przekazuję człowiekowi.','niezrozumiane_do_czlowieka');\n"
+      },
+      "id": "t2",
+      "name": "Logika agenta — mieszkania, oględziny, usterki",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.odpowiedz }}",
+        "additionalFields": {}
+      },
+      "id": "t3",
+      "name": "Telegram — odpowiedź",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger — wiadomość": {
+      "main": [
+        [
+          {
+            "node": "Logika agenta — mieszkania, oględziny, usterki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logika agenta — mieszkania, oględziny, usterki": {
+      "main": [
+        [
+          {
+            "node": "Telegram — odpowiedź",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
