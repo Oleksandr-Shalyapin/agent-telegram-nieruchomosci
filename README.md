@@ -1,7 +1,7 @@
 # Agent Telegram — nieruchomości / zarządzanie najmem (prototyp portfolio)
 
 Prototyp procesu i logiki zaprojektowany i testowany przez Oleksandra
-Shalyapina z pomocą sztucznej inteligencji. Dane mieszkań są fikcyjne.
+Shalyapina. Dane mieszkań są fikcyjne.
 
 ## Co robi
 Agent w Telegramie obsługuje zapytania kandydatów i najemców firmy
@@ -56,5 +56,4 @@ niezrozumiałe.
 ## Umiejętności pokazane w projekcie
 Telegram Bot API, n8n, projektowanie scenariuszy agenta, kwalifikacja
 leadów, human-in-the-loop, eskalacja usterek, testowanie rozmów.
-Kursy: Genius.Space „Tworzenie AI agentów" (moduł 2: agenci Telegram)
-i „AI Money Maker 2.0".
+
